@@ -1,0 +1,1 @@
+{"networks":[{"description":"Evaluate which web-game platform a small HTML5 game should launch on first.","entry_agent":"launch_orchestrator","manifest":"agent-manifest.json","name":"indie_game_launch_council","network":"indie_game_launch_council.network.json"}],"peers":[]}

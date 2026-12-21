@@ -1,0 +1,10 @@
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/indie_game_launch_council.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/.well-known/agent-card.json
+  Access-Control-Allow-Origin: *
+/runtime/*
+  Access-Control-Allow-Origin: *

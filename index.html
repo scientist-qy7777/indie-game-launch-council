@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indie Game Launch Council — an open agentic website</title>
+<meta name="description" content="A browser-native multi-agent council that ranks launch platforms for a small HTML5 game.">
+<style>
+  :root{--bg:#0d1220;--card:#161e33;--card2:#1c2745;--ink:#eef2ff;--muted:#9fb0d8;--accent:#6ee7a8;--accent2:#7cc4ff;--warn:#ffd166;--line:#2a3860}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#233a6e,transparent),var(--bg);color:var(--ink)}
+  header{max-width:1180px;margin:0 auto;padding:34px 20px 8px}
+  h1{font-size:clamp(28px,4.5vw,44px);margin:0 0 8px} .sub{color:var(--muted);max-width:760px;line-height:1.55}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--accent);margin-bottom:12px}
+  main{max-width:1180px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:380px 1fr;gap:18px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:17px;margin:0 0 12px} label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px;font-size:15px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check{display:flex;gap:9px;align-items:center;margin-top:14px;font-size:14px;color:var(--ink)}
+  .check input{width:auto}
+  button{background:var(--accent);color:#06220f;border:0;border-radius:11px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:16px}
+  button.secondary{background:transparent;color:var(--accent2);border:1px solid var(--line)}
+  button:disabled{opacity:.55;cursor:wait}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .presets button{width:auto;margin:0;padding:7px 11px;font-size:13px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:600}
+  .agents{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:640px){.agents{grid-template-columns:1fr}}
+  .agent{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:13px;opacity:.45;transition:opacity .3s,border-color .3s}
+  .agent.active{opacity:1;border-color:var(--accent)}
+  .agent h3{margin:0 0 8px;font-size:14px;color:var(--accent2)}
+  .agent p{margin:0 0 7px;font-size:13.5px;line-height:1.5;color:#dbe4ff}
+  .bar{display:grid;grid-template-columns:104px 1fr 44px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+  .track{background:#0a0f1e;border-radius:999px;height:14px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .6s}
+  .verdict{border-left:4px solid var(--accent);background:var(--card2);border-radius:10px;padding:13px 15px;line-height:1.6}
+  #chat{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+  .msg{padding:10px 13px;border-radius:13px;line-height:1.55;font-size:14.5px;max-width:92%}
+  .msg.me{align-self:flex-end;background:#24503a} .msg.council{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
+  .chatrow{display:grid;grid-template-columns:1fr 110px;gap:9px}.chatrow button{margin:0}
+  details{margin-top:14px} summary{cursor:pointer;color:var(--accent2);font-size:14px}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px;line-height:1.7}
+  a{color:var(--accent2)} code{background:#0a0f1e;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Open agentic website · runs 100% in your browser · no key needed</span>
+  <h1>Indie Game Launch Council</h1>
+  <p class="sub">Four specialist agents — portfolio scout, platform-rules analyst, market-fit analyst and risk auditor —
+  evaluate your small HTML5 game and rank where to launch first: Poki, CrazyGames, Y8, Playgama or itch.io.
+  The agent network is published as JSON next to this page; the runtime executes it locally. Bring your own LLM key only if you want a written summary.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Game profile">
+    <h2>1 · Your game profile</h2>
+    <div class="presets">
+      <button type="button" data-preset="idle">Preset: Idle clicker</button>
+      <button type="button" data-preset="snake">Preset: Snake arena</button>
+      <button type="button" data-preset="merge">Preset: Merge puzzle</button>
+    </div>
+    <label for="title">Game title</label>
+    <input id="title" value="Idle Tank Factory">
+    <div class="row">
+      <div><label for="genre">Genre</label>
+        <select id="genre">
+          <option value="idle">Idle / clicker</option><option value="puzzle">Puzzle</option>
+          <option value="arcade">Arcade</option><option value="snake-io">Snake .io</option>
+          <option value="racing">Racing</option><option value="merge">Merge</option>
+          <option value="defense">Tower defense</option><option value="other">Other</option>
+        </select></div>
+      <div><label for="session">Avg. session (minutes)</label>
+        <input id="session" type="number" min="0.5" max="60" step="0.5" value="8"></div>
+    </div>
+    <div class="row">
+      <div><label for="controls">Controls</label>
+        <select id="controls">
+          <option value="mouse">Mouse</option><option value="touch">Touch</option>
+          <option value="keyboard">Keyboard</option><option value="mouse-touch" selected>Mouse + touch</option>
+          <option value="keyboard-mouse">Keyboard + mouse</option>
+        </select></div>
+      <div><label for="monetization">Monetization</label>
+        <select id="monetization">
+          <option value="ads">Ads</option><option value="iap">In-app purchases</option>
+          <option value="paid">Paid download</option><option value="free">Free / portfolio</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div><label for="size">Build size (MB)</label>
+        <input id="size" type="number" min="0.1" max="500" step="0.1" value="6"></div>
+      <div><label for="cadence">Update cadence</label>
+        <select id="cadence">
+          <option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option>
+          <option value="one-shot">One-shot</option>
+        </select></div>
+    </div>
+    <label for="languages">Languages (comma separated)</label>
+    <input id="languages" value="en, zh">
+    <label class="check"><input type="checkbox" id="exclusivity"> I accept web exclusivity for this title</label>
+    <button id="convene" type="button">Convene the council</button>
+
+    <details>
+      <summary>⚙ Optional: your own LLM (BYOK)</summary>
+      <p class="hint">Leave empty to use the offline rule engine. If you add a key, it stays in this page's memory,
+      is sent only to the endpoint you configure, and is used solely to write a summary of the council result.
+      The provider must allow browser (CORS) calls.</p>
+      <label for="endpoint">Endpoint (OpenAI-compatible base URL)</label>
+      <input id="endpoint" placeholder="https://api.example.com/v1">
+      <label for="model">Model</label>
+      <input id="model" placeholder="model-name">
+      <label for="apikey">API key</label>
+      <input id="apikey" type="password" autocomplete="off" placeholder="sk-…">
+      <button id="enhance" type="button" class="secondary">Write summary with my LLM</button>
+    </details>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:18px">
+    <div class="card">
+      <h2>2 · The council deliberates</h2>
+      <div class="agents" id="agents">
+        <div class="agent" data-agent="portfolio_scout"><h3>Portfolio Scout · 选品</h3><p>Waiting for a game profile…</p></div>
+        <div class="agent" data-agent="platform_rules_analyst"><h3>Platform Rules Analyst · 规则</h3><p>Waiting…</p></div>
+        <div class="agent" data-agent="market_fit_analyst"><h3>Market Fit Analyst · 市场</h3><p>Waiting…</p></div>
+        <div class="agent" data-agent="risk_auditor"><h3>Risk Auditor · 风险</h3><p>Waiting…</p></div>
+      </div>
+      <h2 style="margin-top:20px">Platform fit scores</h2>
+      <div id="scores"><p class="hint">Scores appear here after the council runs. The agents update this scoreboard directly — the network acting on the website.</p></div>
+      <div class="verdict" id="verdict" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Ask the council</h2>
+      <div id="chat">
+        <div class="msg council">Hi — convene the council, then ask me “why?”, “what about CrazyGames?”, “risks?”, or “next steps?”.</div>
+      </div>
+      <div class="chatrow">
+        <input id="question" placeholder="Ask about a platform, risks, revenue, next steps…">
+        <button id="ask" type="button">Ask</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Published agent network: <a href="agent-manifest.json"><code>agent-manifest.json</code></a> ·
+  <a href="indie_game_launch_council.network.json"><code>indie_game_launch_council.network.json</code></a> ·
+  <a href="links.json"><code>links.json</code></a> ·
+  <a href=".well-known/agent-card.json"><code>.well-known/agent-card.json</code></a> ·
+  runtime: <a href="runtime/agentic-runtime.js"><code>runtime/agentic-runtime.js</code></a><br>
+  Scores are decision support from published platform profiles, not acceptance or revenue guarantees. Re-check live platform rules before submitting.
+</footer>
+
+<script src="runtime/agentic-runtime.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
